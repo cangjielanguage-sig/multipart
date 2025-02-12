@@ -129,6 +129,19 @@ public class MultipartPart<T> <: Resource where T <: InputStream & Seekable {
         return true
     }
 
+    func bytes(): Array<Byte> {
+        if (_isClosed) {
+            throw Exception("The part has been closed")
+        }
+        if (let Some(r) <- contentReader) {
+            let val = r.bytes()
+            if (isEndLine(val)) {
+                return val[..val.size - 2]
+            }
+        }
+        []
+    }
+
     public func isClosed(): Bool {
         _isClosed
     }

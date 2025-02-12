@@ -31,10 +31,7 @@ public class MultipartFileStream <: InputStream & Seekable & Resource {
             seekable = reader
             return
         }
-        let content = f._content ?? []
-        let reader = ByteBuffer(content)
-        inputStream = reader
-        seekable = reader
+        throw NoneValueException()
     }
 
     public func read(buf: Array<Byte>): Int64 {
@@ -87,7 +84,6 @@ public class MultipartFile <: Resource {
     public let header: MIMEHeader
 
     var _size: Int64 = 0
-    var _content: ?Array<Byte> = None
     var _tempfile: ?Path = None
 
     private var _isClosed: Bool = false
@@ -120,7 +116,6 @@ public class MultipartFile <: Resource {
         }
         _isClosed = true
 
-        _content = None
         if (let Some(p) <- _tempfile) {
             if (exists(p)) {
                 remove(p)

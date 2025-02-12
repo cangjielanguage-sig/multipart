@@ -66,15 +66,10 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
 
         var numDiskFiles = 0
         var maxHeaders = 10000
-
-        var maxFileMemoryBytes = maxMemory
         var maxMemoryBytes = maxMemory + (10 << 20)
 
         const mapEntryOverhead = 200
         const fileHeaderSize = 100
-
-        let b = ByteBuffer()
-        let buffer = Array<Byte>(4096, {_ => 0})
 
         if (!exists(TempDir)) { // 创建临时文件夹
             Directory.create(TempDir)
@@ -94,28 +89,10 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
                     throw Exception("multipart: message too large")
                 }
 
-                b.clear()
-                if (filename == "") {
-                    let expectReadCount = maxMemoryBytes + 1
-                    while (b.length < expectReadCount) {
-                        let unreadCount = expectReadCount - b.length
-                        let readCount = if (unreadCount < buffer.size) {
-                            p.read(buffer[..unreadCount])
-                        } else {
-                            p.read(buffer)
-                        }
-                        if (readCount == 0) { // 结束
-                            break
-                        }
-                        b.write(buffer[..readCount])
-                        maxMemoryBytes -= readCount
-
-                        if (maxMemoryBytes < 0) {
-                            throw Exception("multipart: message too large")
-                        }
-                    }
+                if (filename == "") { // 为文本
                     let valueList = form._value.get(name) ?? ArrayList()
-                    valueList.add(String.fromUtf8(b.bytes()))
+                    let value = p.bytes()
+                    valueList.add(String.fromUtf8(value))
                     form._value[name] = valueList
                     continue
                 }
@@ -130,43 +107,16 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
                     maxHeaders -= v.size
                 }
                 let fh = MultipartFile(filename, p.header)
-                var n = 0
-                let expectReadCount = maxFileMemoryBytes + 1
-                while (b.length < expectReadCount) {
-                    let unreadCount = expectReadCount - b.length
-                    let readCount = if (unreadCount < buffer.size) {
-                        p.read(buffer[..unreadCount])
-                    } else {
-                        p.read(buffer)
+                try (file = File.createTemp(TempDir)) {
+                    numDiskFiles++
+                    let value = p.bytes()
+                    const bufSize = 4096
+                    for (start in 0..value.size : bufSize) {
+                        let end = min(value.size, start + bufSize)
+                        file.write(value[start..end])
                     }
-                    if (readCount == 0) { // 结束
-                        break
-                    }
-                    b.write(buffer[..readCount])
-                    n += readCount
-                }
-                if (n > maxFileMemoryBytes) {
-                    try (file = File.createTemp(TempDir)) {
-                        numDiskFiles++
-                        file.write(b.bytes())
-                        var fileSize = b.length
-                        while (true) {
-                            let readCount = p.read(buffer)
-                            if (readCount == 0) {
-                                break
-                            }
-                            file.write(buffer[..readCount])
-                            fileSize += readCount
-                        }
-                        fh._tempfile = file.info.path
-                        fh._size = fileSize
-                    }
-                } else {
-                    let content = b.bytes()
-                    fh._content = content
-                    fh._size = content.size
-                    maxFileMemoryBytes -= n
-                    maxMemoryBytes -= n
+                    fh._tempfile = file.info.path
+                    fh._size = value.size
                 }
                 let fileList = form._file.get(name) ?? ArrayList()
                 fileList.add(fh)
