@@ -19,12 +19,23 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
 
     private var _isClosed: Bool = false
 
+    private var _tempDir: ?String = None
+
     public prop form: MulitpartForm {
         get() {
             if (let Some(form) <- _form) {
                 return form
             }
             return read(-1)
+        }
+    }
+
+    public mut prop tempDir: String {
+        get() {
+            _tempDir ?? TempDir
+        }
+        set(value) {
+            _tempDir = value
         }
     }
 
@@ -71,8 +82,8 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
         const mapEntryOverhead = 200
         const fileHeaderSize = 100
 
-        if (!exists(TempDir)) { // 创建临时文件夹
-            Directory.create(TempDir)
+        if (!exists(tempDir)) { // 创建临时文件夹
+            Directory.create(tempDir, recursive: true)
         }
 
         while (true) {
@@ -107,7 +118,7 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
                     maxHeaders -= v.size
                 }
                 let fh = MultipartFile(filename, p.header)
-                try (file = File.createTemp(TempDir)) {
+                try (file = File.createTemp(tempDir)) {
                     numDiskFiles++
                     let value = p.bytes()
                     const bufSize = 4096
