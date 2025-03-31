@@ -9,23 +9,23 @@
 Multipart解析器
 
 ```cj
-public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
+public class MulitpartReader <: Resource {
     /**
     * 创建Multipart解析器
     * 
-    * @param input 输入流，需实现 InputStream & Seekable
+    * @param input 输入流，需实现 InputStream
     * @param boundary Form-Data分割线，需自行解析请求头中的 Content-Type
     */
-    public init(input: T, boundary: Array<Byte>) {}
+    public init(input: InputStream, boundary: Array<Byte>) {}
 
     /**
     * 创建Multipart解析器
     * 
-    * @param input 输入流，需实现 InputStream & Seekable
+    * @param input 输入流，需实现 InputStream
     * @param boundary Form-Data分割线，需自行解析请求头中的 Content-Type
     * @param maxMemory 最大内存缓存，超出则将文件写入至临时目录
     */
-    public init(input: T, boundary: Array<Byte>, maxMemory: Int64) {}
+    public init(input: InputStream, boundary: Array<Byte>, maxMemory: Int64) {}
 
     /**
     * 获取解析后的Form-Data实例
