@@ -2,10 +2,10 @@ package multipart
 
 const ContentDisposition = "Content-Disposition"
 
-public class MultipartPart<T> <: Resource where T <: InputStream & Seekable {
+public class MultipartPart<InputStream> <: Resource {
     public let header: MIMEHeader = MIMEHeader()
 
-    private let mr: MulitpartReader<T>
+    private let mr: MulitpartReader
 
     private let dispositionParams: HashMap<String, String> = HashMap<String, String>()
     private var isParseContentDisposition: Bool = false
@@ -33,7 +33,7 @@ public class MultipartPart<T> <: Resource where T <: InputStream & Seekable {
         }
     }
 
-    MultipartPart(mr: MulitpartReader<T>) {
+    MultipartPart(mr: MulitpartReader) {
         this.mr = mr
         populateHeaders()
     }
@@ -42,7 +42,7 @@ public class MultipartPart<T> <: Resource where T <: InputStream & Seekable {
         readMIMEHeader(mr.bufReader,)
     }
 
-    func readMIMEHeader(r: BufferedInputStream<T>) {
+    func readMIMEHeader(r: BufferedInputStream<BufferReader>) {
         let buffer = ByteBuffer()
         while (true) {
             let isEOF = readLine(r, buffer)
@@ -118,7 +118,7 @@ public class MultipartPart<T> <: Resource where T <: InputStream & Seekable {
         contentReader?.read(buf) ?? 0
     }
 
-    func readLine(r: BufferedInputStream<T>, line: ByteBuffer): Bool {
+    func readLine(r: BufferedInputStream<BufferReader>, line: ByteBuffer): Bool {
         line.clear()
         while (let Some(c) <- r.readByte()) {
             line.write(c)

@@ -5,9 +5,10 @@ internal import std.io.*
 internal import std.fs.*
 
 const TempDir = "__multipart"
+const bufSize = 4096
 
-public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
-    let bufReader: BufferedInputStream<T>
+public class MulitpartReader <: Resource {
+    let bufReader: BufferedInputStream<BufferReader>
     private var partsRead: Int64 = 0
 
     private var nl: Array<Byte> // "\r\n" or "\n" (set after seeing first boundary line)
@@ -39,16 +40,16 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
         }
     }
 
-    public init(input: T, boundary: Array<Byte>) {
+    public init(input: InputStream, boundary: Array<Byte>) {
         this(input, boundary, 0) // 使用默认的内存大小限制
     }
 
-    public init(input: T, boundary: Array<Byte>, maxMemory: Int64) {
+    public init(input: InputStream, boundary: Array<Byte>, maxMemory: Int64) {
         let b = Array<Byte>(boundary.size + 6, {_ => b'-'})
         (b[0], b[1]) = (b'\r', b'\n')
         boundary.copyTo(b, 0, 4, boundary.size)
 
-        bufReader = BufferedInputStream(input)
+        bufReader = BufferedInputStream(BufferReader(input))
         nl = b[0..2]
         nlDashBoundary = b[..b.size - 2]
         dashBoundaryDash = b[2..]
@@ -121,7 +122,6 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
                 try (file = File.createTemp(tempDir)) {
                     numDiskFiles++
                     let value = p.bytes()
-                    const bufSize = 4096
                     for (start in 0..value.size : bufSize) {
                         let end = min(value.size, start + bufSize)
                         file.write(value[start..end])
@@ -141,7 +141,7 @@ public class MulitpartReader<T> <: Resource where T <: InputStream & Seekable {
         form
     }
 
-    func nextPart(): ?MultipartPart<T> {
+    func nextPart(): ?MultipartPart<InputStream> {
         if (dashBoundary == [b'-', b'-']) {
             throw Exception("multipart: boundary is empty")
         }
