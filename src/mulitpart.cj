@@ -1,4 +1,4 @@
-package multipart
+package opencj::multipart
 
 internal import std.collection.*
 internal import std.io.*

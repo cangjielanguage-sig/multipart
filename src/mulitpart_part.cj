@@ -1,4 +1,4 @@
-package multipart
+package opencj::multipart
 
 const ContentDisposition = "Content-Disposition"
 

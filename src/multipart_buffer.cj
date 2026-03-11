@@ -1,4 +1,4 @@
-package multipart
+package opencj::multipart
 
 class BufferReader <: InputStream & Seekable {
     let input: InputStream

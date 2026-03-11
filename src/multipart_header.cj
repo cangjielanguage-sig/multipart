@@ -1,4 +1,4 @@
-package multipart
+package opencj::multipart
 
 let emptyHeaderValueList = ArrayList<String>()
 

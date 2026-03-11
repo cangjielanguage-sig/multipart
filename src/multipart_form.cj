@@ -1,4 +1,4 @@
-package multipart
+package opencj::multipart
 
 public class MulitpartForm <: Resource {
     let _value: HashMap<String, ArrayList<String>> = HashMap<String, ArrayList<String>>()

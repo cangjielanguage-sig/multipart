@@ -1,8 +1,9 @@
 [dependencies]
 
 [package]
-  cjc-version = "1.0.0"
+  cjc-version = "1.1.0"
   compile-option = ""
+  organization = "opencj"
   description = "解析http请求中的multipart部分"
   link-option = ""
   name = "multipart"
@@ -11,4 +12,7 @@
   src-dir = ""
   target-dir = ""
   version = "0.1.3"
-  [package.package-configuration]
+  authors = ["changeden"]
+  tag = ["cangjie", "http"]
+  category = ["Network"]
+  include = ["src", "testdata", "cjpm.toml", "README.md", "LICENSE"]

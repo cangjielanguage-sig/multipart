@@ -1,4 +1,4 @@
-package multipart
+package opencj::multipart
 
 public class MultipartFileStream <: InputStream & Seekable & Resource {
     private let inputStream: InputStream
